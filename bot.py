@@ -229,8 +229,6 @@ class MultiSpoon(commands.Bot):
         if message.author.bot:
             return
 
-        guild_data = await newBDD.get_guild_by_id(message.guild.id)
-
         if guild_data.spoon_pot != 0 and message.channel.id == guild_data.spoon_pot:
             await message.guild.ban(user=message.author, delete_message_seconds=60, reason="Tombé dans le pot de cuillère")
             log_channel = message.guild.get_channel(guild_data.log_channel)
@@ -251,8 +249,9 @@ class MultiSpoon(commands.Bot):
                     await message.channel.send(content=message.author.mention, embed=discord.Embed(
                         title=f":warning: Vous n'avez pas les droits pour écrire ici, veuillez passer la vérification dans {channel.mention}",
                         color=discord.Colour.yellow()))
+                    return
 
-        elif guild_data.ows_activated and guild_data.ows_channel and guild_data.ows_channel == message.channel.id:
+        if guild_data.ows_activated and guild_data.ows_channel and guild_data.ows_channel == message.channel.id:
             content = message.content.strip()
             if not(content[0] == "(" and content[len(content) - 1] == ")"):
                 if message.author.id == guild_data.last_user_words:
