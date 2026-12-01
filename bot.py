@@ -255,17 +255,15 @@ class MultiSpoon(commands.Bot):
 
         if guild_data.white_list_active:
             white_channel = await newBDD.get_white_channel(message.channel.id, guild_data.id)
-            if white_channel:
-                return
-
-            role = message.guild.get_role(guild_data.role_after)
-            if role not in message.author.roles:
-                await message.delete()
-                channel = message.guild.get_channel(guild_data.verification_channel)
-                await message.channel.send(content=message.author.mention, embed=discord.Embed(
-                    title=f":warning: Vous n'avez pas les droits pour écrire ici, veuillez passer la vérification dans {channel.mention}",
-                    color=discord.Colour.yellow()))
-                return
+            if not white_channel:
+                role = message.guild.get_role(guild_data.role_after)
+                if role not in message.author.roles:
+                    await message.delete()
+                    channel = message.guild.get_channel(guild_data.verification_channel)
+                    await message.channel.send(content=message.author.mention, embed=discord.Embed(
+                        title=f":warning: Vous n'avez pas les droits pour écrire ici, veuillez passer la vérification dans {channel.mention}",
+                        color=discord.Colour.yellow()))
+                    return
 
         if guild_data.ows_activated and guild_data.ows_channel == message.channel.id:
             content = message.content.strip()
