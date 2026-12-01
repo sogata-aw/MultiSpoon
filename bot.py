@@ -242,7 +242,7 @@ class MultiSpoon(commands.Bot):
 
         guild_data = await newBDD.get_guild_by_id(message.guild.id)
 
-        if guild_data.spoon_pot != 0 and message.channel.id == guild_data.spoon_pot:
+        if guild_data.spoon_pot and message.channel.id == guild_data.spoon_pot:
             await message.guild.ban(user=message.author, delete_message_seconds=60, reason="Tombé dans le pot de cuillère")
             log_channel = message.guild.get_channel(guild_data.log_channel)
             if log_channel:
@@ -255,80 +255,91 @@ class MultiSpoon(commands.Bot):
 
         if guild_data.white_list_active:
             white_channel = await newBDD.get_white_channel(message.channel.id, guild_data.id)
-            if not white_channel:
-                role = message.guild.get_role(guild_data.role_after)
-                if role not in message.author.roles:
+            if white_channel:
+                return
+
+            role = message.guild.get_role(guild_data.role_after)
+            if role not in message.author.roles:
+                await message.delete()
+                channel = message.guild.get_channel(guild_data.verification_channel)
+                await message.channel.send(content=message.author.mention, embed=discord.Embed(
+                    title=f":warning: Vous n'avez pas les droits pour écrire ici, veuillez passer la vérification dans {channel.mention}",
+                    color=discord.Colour.yellow()))
+                return
+
+        if guild_data.ows_activated and guild_data.ows_channel == message.channel.id:
+            content = message.content.strip()
+            if content[0] == "(" and content[len(content) - 1] == ")":
+                return
+
+            if message.author.id == guild_data.last_user_words:
+                await message.channel.send(embed=discord.Embed(
+                    title=":warning: Vous avez déjà donné le dernier mot ! Attendez que quelqu'un en donne un nouveau",
+                    color=discord.Colour.yellow()), mention_author=True, delete_after=30
+                )
+                return
+
+            if len(content.split()) > 1:
+                await message.channel.send(embed=discord.Embed(
+                        title=":warning: Vous avez donné plus d'un mot",
+                        color=discord.Colour.yellow()), mention_author=True, delete_after=30
+                )
+                return
+
+            if re.search(
+                    "^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$",
+                    content
+                ):
                     await message.delete()
-                    channel = message.guild.get_channel(guild_data.verification_channel)
-                    await message.channel.send(content=message.author.mention, embed=discord.Embed(
-                        title=f":warning: Vous n'avez pas les droits pour écrire ici, veuillez passer la vérification dans {channel.mention}",
-                        color=discord.Colour.yellow()))
-                    return
+                    await message.channel.send(embed=discord.Embed(
+                        title=":warning: Vous ne pouvez pas fournir de liens !",
+                        color=discord.Colour.yellow()), mention_author=True, delete_after=30
+                    )
 
-        if guild_data.ows_activated and guild_data.ows_channel and guild_data.ows_channel == message.channel.id:
+            else:
+                await message.add_reaction("\U00002705")
+
+                guild_data.story = f"{guild_data.story} {content}" if guild_data.story else content
+                guild_data.last_user_words = message.author.id
+
+                if content[len(content) - 1] in (".", "?", "!"):
+                    await message.channel.send(
+                        content=f"{message.author.mention} a terminé la phrase ! Voici le résultat: \n\n {guild_data.story}"
+                    )
+                    guild_data.story = ""
+                    await newBDD.update_guild(guild_data)
+            return
+
+        if guild_data.cti_activated and message.channel.id == guild_data.cti_channel:
             content = message.content.strip()
-            if not(content[0] == "(" and content[len(content) - 1] == ")"):
-                if message.author.id == guild_data.last_user_words:
-                   await message.delete()
-                   await message.channel.send(embed=discord.Embed(
-                       title=":warning: Vous avez déjà donné le dernier mot ! Attendez que quelqu'un en donne un nouveau",
-                       color=discord.Colour.yellow()), mention_author=True, delete_after=30)
-                else:
-                    if len(content.split()) > 1:
-                        await message.channel.send(embed=discord.Embed(
-                            title=":warning: Vous avez donné plus d'un mot",
-                            color=discord.Colour.yellow()), mention_author=True, delete_after=30)
+            if not content.isdigit():
+                return
 
-                    elif re.search(
-                        "^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$",
-                        content
-                    ):
-                        await message.delete()
-                        await message.channel.send(embed=discord.Embed(
-                            title=":warning: Vous ne pouvez pas fournir de liens !",
-                            color=discord.Colour.yellow()), mention_author=True, delete_after=30)
+            number = int(content)
 
-                    else:
-                        await message.add_reaction("\U00002705")
-                        guild_data.story = f"{guild_data.story} {content}" if guild_data.story else content
-                        guild_data.last_user_words = message.author.id
-                        if content[len(content) - 1] in (".", "?", "!"):
-                            await message.channel.send(
-                                content=f"{message.author.mention} a terminé la phrase ! Voici le résultat: \n\n {guild_data.story}"
-                            )
-                            guild_data.story = ""
-                        await newBDD.update_guild(guild_data)
+            if number == guild_data.cti_count + 1:
+                guild_data.cti_count += 1
+                guild_data.cti_last_user = message.author.id
 
-        if guild_data.cti_activated and guild_data.cti_channel and message.channel.id == guild_data.cti_channel:
-            content = message.content.strip()
-            if content.isdigit():
+                await message.add_reaction("\U00002705" if guild_data.cti_count % 100 else "\U0001F389")
 
-                number = int(content)
+            else:
+                await message.add_reaction("\U0000274C")
 
-                if number == guild_data.cti_count + 1:
-                    guild_data.cti_count += 1
-                    guild_data.cti_last_user = message.author.id
+                await message.channel.send(f"{message.author.mention} S'EST TROMPÉ À {guild_data.cti_count} !")
 
-                    await message.add_reaction("\U00002705" if guild_data.cti_count % 100 else "\U0001F389")
+                guild_data.cti_count = 0
+                guild_data.cti_last_user = 0
 
-                else:
-                    await message.add_reaction("\U0000274C")
+            await newBDD.update_guild(guild_data)
+            return
 
-                    await message.channel.send(f"{message.author.mention} S'EST TROMPÉ À {guild_data.cti_count} !")
-
-                    guild_data.cti_count = 0
-                    guild_data.cti_last_user = 0
-
-                await newBDD.update_guild(guild_data)
-
-
-        else:
-            linked_channels = await newBDD.get_links(message.channel.id, guild_data.id)
-            for linked_channel in linked_channels:
-                linked_guild = self.get_guild(linked_channel.linked_guild_id)
-                channel = linked_guild.get_channel(linked_channel.linked_channel_id)
-                webhook = await get_webhook(channel, "SpoonLink")
-                await webhook.send(content=message.content, username=message.author.display_name, avatar_url=message.author.display_avatar.url)
+        linked_channels = await newBDD.get_links(message.channel.id, guild_data.id)
+        for linked_channel in linked_channels:
+            linked_guild = self.get_guild(linked_channel.linked_guild_id)
+            channel = linked_guild.get_channel(linked_channel.linked_channel_id)
+            webhook = await get_webhook(channel, "SpoonLink")
+            await webhook.send(content=message.content, username=message.author.display_name, avatar_url=message.author.display_avatar.url)
 
     async def on_guild_channel_create(self, channel: discord.abc.GuildChannel):
         guild = await newBDD.get_guild_by_id(channel.guild.id)
