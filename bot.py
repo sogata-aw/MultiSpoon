@@ -30,19 +30,23 @@ class MultiSpoon(commands.Bot):
         with open("data/logger.json", 'r') as file:
             logger_settings = json.load(file)
 
+        file_handler = logging.handlers.RotatingFileHandler(
+            filename='discord.log',
+            encoding='utf-8',
+            maxBytes=32 * 1024 * 1024,  # 32 MiB
+            backupCount=5,  # Rotate through 5 files
+        )
+
+        file_handler.setFormatter(logging.Formatter('[{asctime}] [{levelname:<8}] {name}: {message}', "[%X]", style='{'))
+
         logging.basicConfig(
             level=logger_settings["level"],
             format=logger_settings["format"],
             datefmt="[%X]",
             handlers=[
                 RichHandler(),
-                logging.handlers.RotatingFileHandler(
-                    filename='discord.log',
-                    encoding='utf-8',
-                    maxBytes=32 * 1024 * 1024,  # 32 MiB
-                    backupCount=5,  # Rotate through 5 files
-                )
-]
+                file_handler
+            ]
         )
 
         self.logger = logging.getLogger("BOT_DISCORD")
