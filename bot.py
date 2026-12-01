@@ -1,5 +1,6 @@
 import json
 import logging
+import logging.handlers
 import os
 import re
 import traceback
@@ -30,7 +31,18 @@ class MultiSpoon(commands.Bot):
             logger_settings = json.load(file)
 
         logging.basicConfig(
-            level=logger_settings["level"], format=logger_settings["format"], datefmt="[%X]", handlers=[RichHandler()]
+            level=logger_settings["level"],
+            format=logger_settings["format"],
+            datefmt="[%X]",
+            handlers=[
+                RichHandler(),
+                logging.handlers.RotatingFileHandler(
+                    filename='discord.log',
+                    encoding='utf-8',
+                    maxBytes=32 * 1024 * 1024,  # 32 MiB
+                    backupCount=5,  # Rotate through 5 files
+                )
+]
         )
 
         self.logger = logging.getLogger("BOT_DISCORD")
@@ -235,6 +247,7 @@ class MultiSpoon(commands.Bot):
                     message.author,
                 )
                 await log_channel.send(embed=embed)
+            return
 
         if guild_data.white_list_active:
             white_channel = await newBDD.get_white_channel(message.channel.id, guild_data.id)
@@ -281,6 +294,28 @@ class MultiSpoon(commands.Bot):
                             )
                             guild_data.story = ""
                         await newBDD.update_guild(guild_data)
+
+        if guild_data.cti_activated and guild_data.cti_channel and message.channel.id == guild_data.cti_channel:
+            content = message.content.strip()
+            if content.isdigit():
+
+                number = int(content)
+
+                if number == guild_data.cti_count + 1:
+                    guild_data.cti_count += 1
+                    guild_data.cti_last_user = message.author.id
+
+                    await message.add_reaction("\U00002705" if guild_data.cti_count % 100 else "\U0001F389")
+
+                else:
+                    await message.add_reaction("\U0000274C")
+
+                    await message.channel.send(f"{message.author.mention} S'EST TROMPÉ À {guild_data.cti_count} !")
+
+                    guild_data.cti_count = 0
+                    guild_data.cti_last_user = 0
+
+                await newBDD.update_guild(guild_data)
 
 
         else:
