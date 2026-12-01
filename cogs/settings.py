@@ -73,11 +73,33 @@ class SettingsCog(commands.GroupCog, group_name="set"):
         channel="Le salon de logs où les messages du bot s'afficheront (laissez vite si vous souhaitez les retirer)")
     @is_admin()
     @discord.app_commands.guild_only()
-    async def set_log(self, interaction: discord.Interaction, channel: discord.TextChannel = None):
+    async def set_log(self, interaction: discord.Interaction, channel: discord.TextChannel | None = None):
         if channel is None:
             self.bot.guilds_data[interaction.guild.id].logChannel = 0
             return
         guild = await newBDD.get_guild_by_id(interaction.guild.id)
+
+        if channel.id == guild.ows_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le One Word Story",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.cti_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le Count to Infinity",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.spoon_pot:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le Pot de Cuillières",
+                color=discord.Color.yellow()
+            ))
+            return
+
         guild.log_channel = channel.id
         await newBDD.update_guild(guild)
 

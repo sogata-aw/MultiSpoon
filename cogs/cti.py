@@ -18,6 +18,27 @@ class CtiCog(commands.GroupCog, name="cti"):
     async def configure(self, interaction: discord.Interaction, channel: discord.TextChannel):
         guild = await newBDD.get_guild_by_id(interaction.guild_id)
 
+        if channel.id == guild.ows_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le One Word Story",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.log_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour les logs",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.spoon_pot:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le Pot de Cuillières",
+                color=discord.Color.yellow()
+            ))
+            return
+
         guild.cti_channel = channel.id
         await newBDD.update_guild(guild)
 

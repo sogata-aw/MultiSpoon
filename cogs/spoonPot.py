@@ -14,8 +14,31 @@ class SpoonPotCog(commands.GroupCog, group_name="spoon_pot"):
     @is_admin()
     @discord.app_commands.guild_only()
     @discord.app_commands.command(name="set", description="Permet de définir un salon en tant que pot de cuillière")
-    async def set_command(self, interaction: discord.Interaction, salon: discord.TextChannel):
+    @discord.app_commands.rename(channel="salon")
+    async def set_command(self, interaction: discord.Interaction, channel: discord.TextChannel):
         guild = await newBDD.get_guild_by_id(interaction.guild.id)
+
+        if channel.id == guild.ows_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le One Word Story",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.log_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour les logs",
+                color=discord.Color.yellow()
+            ))
+            return
+
+        if channel.id == guild.cti_channel:
+            await interaction.response.send_message(embed=discord.Embed(
+                title=":warning: Ce salon est déjà utilisé pour le Count to Infinity",
+                color=discord.Color.yellow()
+            ))
+            return
+
         guild.spoon_pot = salon.id
         await newBDD.update_guild(guild)
 

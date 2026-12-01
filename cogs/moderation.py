@@ -17,7 +17,7 @@ from views import AideSelectView, SupportView, VerifyView, VoteView
 class ModerationCog(commands.Cog):
     def __init__(self, bot: MultiSpoon):
         self.bot = bot
-        self.inVerification: dict[int, list[int]] = {}
+        self.in_verification: dict[int, list[int]] = {}
         self.topgg_token = os.getenv("TOPGG_TOKEN")
         self.bot.tree.error(coro=self.bot.on_app_command_error)
 
@@ -130,7 +130,7 @@ class ModerationCog(commands.Cog):
             )
             return
 
-        if guild.id in self.inVerification and interaction.user.id in self.inVerification[guild.id]:
+        if guild.id in self.in_verification and interaction.user.id in self.in_verification[guild.id]:
             await interaction.response.send_message(
                 embed=discord.Embed(
                     title=":warning: Vous êtes déjà en train de faire une vérification ! si vous avez raté le code donnée, attendez que le bot régénère un code",
@@ -156,10 +156,11 @@ class ModerationCog(commands.Cog):
             )
             await log_channel.send(embed=embed)
 
-        if guild.id in self.inVerification:
-            self.inVerification[guild.id].append(interaction.user.id)
+        if guild.id in self.in_verification:
+            self.in_verification[guild.id].append(interaction.user.id)
         else:
-            self.inVerification[guild.id] = [interaction.user.id]
+            self.in_verification[guild.id] = [interaction.user.id]
+
         valid = True
         minutes = guild_data.timeout // 60
         secondes = guild_data.timeout % 60
@@ -198,7 +199,7 @@ class ModerationCog(commands.Cog):
                 reponse = await self.bot.wait_for("message", check=verify_check, timeout=guild_data.timeout)
                 # Agir en fonction de la réponse de l'utilisateur
                 if reponse.content.lower() == code:
-                    self.inVerification[guild.id].remove(interaction.user.id)
+                    self.in_verification[guild.id].remove(interaction.user.id)
 
                     await message.edit(embed=discord.Embed(title=f":white_check_mark: Le code est bon ! Bienvenue sur {guild.name} !", color=discord.Colour.green()), attachments=[])
 
@@ -251,7 +252,7 @@ class ModerationCog(commands.Cog):
                     )
                     await log_channel.send(embed=embed)
 
-                self.inVerification[guild.id].remove(interaction.user.id)
+                self.in_verification[guild.id].remove(interaction.user.id)
 
                 valid = False
 
