@@ -1,0 +1,4 @@
+ALTER TABLE Guild ADD cti_count INTEGER DEFAULT 0;
+ALTER TABLE Guild ADD cti_last_user INTEGER DEFAULT 0;
+ALTER TABLE Guild ADD cti_channel INTEGER DEFAULT 0;
+ALTER TABLE Guild ADD cti_activated BOOL DEFAULT false;

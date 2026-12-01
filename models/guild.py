@@ -15,4 +15,8 @@ class Guild(SQLModel, table=True):
     ows_activated: bool = False
     ows_channel: int = 0
     story: str = ""
-    last_user_words: int
+    last_user_words: int = 0
+    cti_count: int = 0
+    cti_last_user: int = 0
+    cti_channel: int = 0
+    cti_activated: bool = False

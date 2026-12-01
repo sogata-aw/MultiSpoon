@@ -11,8 +11,13 @@ CREATE TABLE IF NOT EXISTS Guild
     on_create_channel    BOOL    DEFAULT false,
     spoon_pot            INTEGER DEFAULT 0,
     ows_activated        BOOL    DEFAULT false,
+    ows_channel          INTEGER DEFAULT 0,
     story                TEXT    DEFAULT "",
-    last_user_words      INTEGER DEFAULT 0
+    last_user_words      INTEGER DEFAULT 0,
+    cti_count            INTEGER DEFAULT 0,
+    cti_last_user        INTEGER DEFAULT 0,
+    cti_channel          INTEGER DEFAULT 0,
+    cti_activated        BOOL DEFAULT false
 );
 
 CREATE TABLE IF NOT EXISTS Verified
