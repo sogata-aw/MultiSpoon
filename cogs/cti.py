@@ -42,7 +42,7 @@ class CtiCog(commands.GroupCog, name="cti"):
         guild.cti_channel = channel.id
         await newBDD.update_guild(guild)
 
-        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Le salon pour le One Word Story a été configuré", color=discord.Color.green()))
+        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Le salon pour Count to Infinity a été configuré", color=discord.Color.green()))
 
 
     @permissions.is_admin()
@@ -51,13 +51,13 @@ class CtiCog(commands.GroupCog, name="cti"):
         guild = await newBDD.get_guild_by_id(interaction.guild_id)
 
         if guild.cti_activated:
-            await interaction.response.send_message(embed=discord.Embed(title="Le One Word Story est déjà actif", color=discord.Color.yellow()))
+            await interaction.response.send_message(embed=discord.Embed(title="Count to Infinity est déjà actif", color=discord.Color.yellow()))
             return
 
         guild.cti_activated = True
         await newBDD.update_guild(guild)
 
-        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Le One Word Story a été activé", color=discord.Color.green()))
+        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Count to Infinity a été activé", color=discord.Color.green()))
 
     @permissions.is_admin()
     @discord.app_commands.command(name="désactiver", description="Permet de désactiver Count to Infinity")
@@ -65,13 +65,13 @@ class CtiCog(commands.GroupCog, name="cti"):
         guild = await newBDD.get_guild_by_id(interaction.guild_id)
 
         if not guild.cti_activated:
-            await interaction.response.send_message(embed=discord.Embed(title="Le One Word Story n'est pas activé", color=discord.Color.yellow()))
+            await interaction.response.send_message(embed=discord.Embed(title="Count to Inifinity n'est pas activé", color=discord.Color.yellow()))
             return
 
         guild.cti_activated = False
         await newBDD.update_guild(guild)
 
-        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Le One Word Story a été désactivé", color=discord.Color.green()))
+        await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Count to Infinity a été désactivé", color=discord.Color.green()))
 
 async def setup(bot):
     await bot.add_cog(CtiCog(bot))
