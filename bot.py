@@ -270,12 +270,7 @@ class MultiSpoon(commands.Bot):
             if content[0] == "(" and content[len(content) - 1] == ")":
                 return
 
-            if message.author.id == guild_data.last_user_words:
-                await message.channel.send(embed=discord.Embed(
-                    title=":warning: Vous avez déjà donné le dernier mot ! Attendez que quelqu'un en donne un nouveau",
-                    color=discord.Colour.yellow()), mention_author=True, delete_after=30
-                )
-                return
+
 
             if len(content.split()) > 1:
                 await message.channel.send(embed=discord.Embed(
@@ -293,19 +288,21 @@ class MultiSpoon(commands.Bot):
                         title=":warning: Vous ne pouvez pas fournir de liens !",
                         color=discord.Colour.yellow()), mention_author=True, delete_after=30
                     )
+                    return
 
-            else:
-                await message.add_reaction("\U00002705")
+            await message.add_reaction("\U00002705")
 
-                guild_data.story = f"{guild_data.story} {content}" if guild_data.story else content
-                guild_data.last_user_words = message.author.id
 
-                if content[len(content) - 1] in (".", "?", "!"):
-                    await message.channel.send(
-                        content=f"{message.author.mention} a terminé la phrase ! Voici le résultat: \n\n {guild_data.story}"
-                    )
-                    guild_data.story = ""
-                    await newBDD.update_guild(guild_data)
+            guild_data.story = f"{guild_data.story} {content}" if guild_data.story else content
+            guild_data.last_user_words = message.author.id
+            print(guild_data.story)
+
+            if content[len(content) - 1] in (".", "?", "!"):
+                await message.channel.send(
+                    content=f"{message.author.mention} a terminé la phrase ! Voici le résultat: \n\n {guild_data.story}"
+                )
+                guild_data.story = ""
+            await newBDD.update_guild(guild_data)
             return
 
         if guild_data.cti_activated and message.channel.id == guild_data.cti_channel:
