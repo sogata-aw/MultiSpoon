@@ -3,6 +3,7 @@ from models.guild import Guild
 from models.link import Link
 from models.movie import Movie
 from models.movie_genre import MovieGenre
+from models.record import Record
 from models.role import Role
 from models.seance import Seance
 from models.temp_channel import TempChannel
@@ -17,6 +18,7 @@ __all__ = [
     "Link",
     "Movie",
     "MovieGenre",
+    "Record",
     "Role",
     "Seance",
     "TempChannel",

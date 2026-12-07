@@ -295,7 +295,6 @@ class MultiSpoon(commands.Bot):
 
             guild_data.story = f"{guild_data.story} {content}" if guild_data.story else content
             guild_data.last_user_words = message.author.id
-            print(guild_data.story)
 
             if content[len(content) - 1] in (".", "?", "!"):
                 await message.channel.send(
@@ -310,6 +309,11 @@ class MultiSpoon(commands.Bot):
             if not content.isdigit():
                 return
 
+            if message.author.id == guild_data.cti_last_user:
+                await message.add_reaction("\U000026A0")
+                await message.channel.send(":warning: **Vous ne pouvez pas compter 2 nombres à la suite**")
+                return
+
             number = int(content)
 
             if number == guild_data.cti_count + 1:
@@ -322,6 +326,12 @@ class MultiSpoon(commands.Bot):
                 await message.add_reaction("\U0000274C")
 
                 await message.channel.send(f"{message.author.mention} S'EST TROMPÉ À {guild_data.cti_count} !")
+
+                if guild_data.cti_count > newBDD.records[message.guild.id].scores[0]:
+                    await message.channel.send("**:tada: Nouveau record établi !**")
+
+                newBDD.records[message.guild.id].add_score(guild_data.cti_count)
+                newBDD.save_records()
 
                 guild_data.cti_count = 0
                 guild_data.cti_last_user = 0

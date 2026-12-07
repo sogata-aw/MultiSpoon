@@ -4,6 +4,7 @@ import click
 import discord
 from dotenv import load_dotenv
 
+import newBDD
 from bot import MultiSpoon
 
 
@@ -18,6 +19,8 @@ def main(no_dev: bool, updated: bool):
     if not token:
         click.echo("No token found", err=True)
         return
+
+    newBDD.load_records()
 
     bot = MultiSpoon(discord.Intents.all(), updated)
 

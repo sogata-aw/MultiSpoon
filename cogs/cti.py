@@ -1,6 +1,7 @@
 import discord
 from discord.ext import commands
 
+from models import Record
 import newBDD
 from bot import MultiSpoon
 from utilities import permissions
@@ -55,6 +56,11 @@ class CtiCog(commands.GroupCog, name="cti"):
             return
 
         guild.cti_activated = True
+
+        if not newBDD.records.get(interaction.guild_id):
+            newBDD.records[interaction.guild_id] = Record(scores=[])
+            newBDD.save_records()
+
         await newBDD.update_guild(guild)
 
         await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Count to Infinity a été activé", color=discord.Color.green()))
@@ -72,6 +78,22 @@ class CtiCog(commands.GroupCog, name="cti"):
         await newBDD.update_guild(guild)
 
         await interaction.response.send_message(embed=discord.Embed(title=":white_check_mark: Count to Infinity a été désactivé", color=discord.Color.green()))
+
+    @discord.app_commands.command(name="records", description="Permet d'afficher les 5 meilleurs scores du serveurs")
+    async def records(self, interaction: discord.Interaction):
+        if not newBDD.records.get(interaction.guild_id):
+            await interaction.response.send_message(embed=discord.Embed(title=":warning Il n'y a aucun records", color=discord.Color.yellow()))
+            return
+
+        description = ""
+
+        for i in range(len(newBDD.records[interaction.guild_id].scores)):
+            description += f"\n### **#{i} `{newBDD.records[interaction.guild_id].scores[i]}`**"
+
+        embed = discord.Embed(title="Meilleurs Scores", color=discord.Color.green(), description=description.strip())
+
+
+        await interaction.response.send_message(embed=embed)
 
 async def setup(bot):
     await bot.add_cog(CtiCog(bot))

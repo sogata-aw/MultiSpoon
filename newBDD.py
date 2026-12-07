@@ -1,3 +1,5 @@
+import json
+
 import discord
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import select
@@ -7,6 +9,7 @@ from models import (
     Guild,
     Link,
     Movie,
+    Record,
     Role,
     Seance,
     TempChannel,
@@ -15,6 +18,23 @@ from models import (
     Verified,
     WhiteList,
 )
+
+records : dict[int, Record] = {}
+
+def load_records():
+    with open("data/records.json", "r") as file:
+        data = json.load(file)
+
+        for key, value in data.items():
+            records[int(key)] = Record.model_validate(value)
+
+def save_records():
+    data = {}
+    for key, values in records.items():
+        data[str(key)] = values.model_dump()
+
+    with open("data/records.json", "w") as file:
+        json.dump(data, file, indent=4)
 
 engine = create_async_engine("sqlite+aiosqlite:///spoon.db")
 async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
