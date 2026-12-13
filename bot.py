@@ -327,7 +327,9 @@ class MultiSpoon(commands.Bot):
 
                 await message.channel.send(f"{message.author.mention} S'EST TROMPÉ À {guild_data.cti_count} !")
 
-                if guild_data.cti_count > newBDD.records[message.guild.id].scores[0]:
+                taille_records = len(newBDD.records[message.guild.id].scores)
+
+                if taille_records > 0 and guild_data.cti_count > newBDD.records[message.guild.id].scores[taille_records - 1]:
                     await message.channel.send("**:tada: Nouveau record établi !**")
 
                 newBDD.records[message.guild.id].add_score(guild_data.cti_count)
