@@ -333,8 +333,8 @@ class MultiSpoon(commands.Bot):
                 newBDD.records[message.guild.id].add_score(guild_data.cti_count)
                 newBDD.save_records()
 
-            guild_data.cti_count = 0
-            guild_data.cti_last_user = 0
+                guild_data.cti_count = 0
+                guild_data.cti_last_user = 0
 
             await newBDD.update_guild(guild_data)
             return
